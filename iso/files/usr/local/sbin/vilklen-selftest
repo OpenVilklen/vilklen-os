@@ -1,8 +1,8 @@
 #!/bin/sh
 # Used by the build pipeline in a virtual machine. Reports on the serial port.
 grep -qw vilklen.selftest /proc/cmdline || [ -e /etc/vilklen-selftest ] || exit 0
-exec >/dev/ttyS0 2>&1
 sleep 30
+exec >/dev/ttyS0 2>&1
 say(){ echo "SELFTEST $*"; }
 say "init=$(cat /proc/1/comm) live=$([ -d /run/live ] && echo yes || echo no)"
 say "login=$(pgrep -f '^/usr/local/bin/vilklen-login' >/dev/null && echo running || echo MISSING)"
