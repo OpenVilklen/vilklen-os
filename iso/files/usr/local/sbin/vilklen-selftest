@@ -1,0 +1,31 @@
+#!/bin/sh
+# Used by the build pipeline in a virtual machine. Reports on the serial port.
+grep -qw vilklen.selftest /proc/cmdline || [ -e /etc/vilklen-selftest ] || exit 0
+exec >/dev/ttyS0 2>&1
+sleep 30
+say(){ echo "SELFTEST $*"; }
+say "init=$(cat /proc/1/comm) live=$([ -d /run/live ] && echo yes || echo no)"
+say "login=$(pgrep -f '^/usr/local/bin/vilklen-login' >/dev/null && echo running || echo MISSING)"
+if [ -d /run/systemd/system ]; then
+    say "failed units: $(systemctl --failed --no-legend --plain | awk '{print $1}' | tr '\n' ' ')"
+else
+    vctl status | sed 's/^/SELFTEST vinit: /'
+    for f in /var/log/vinit/*; do say "log $f"; tail -4 "$f"; done
+fi
+mkdir -p /tmp/st && HOME=/tmp/st XDG_RUNTIME_DIR=/tmp/st xinit /usr/local/bin/vdesk-session -- :5 vt7 >/tmp/st/x.log 2>&1 &
+sleep 25
+for p in Xorg openbox vdesk; do say "$p=$(pgrep -x $p >/dev/null && echo running || echo MISSING)"; done
+pgrep -x vdesk >/dev/null || tail -15 /tmp/st/x.log
+# Destructive: only in a VM, on the disk the pipeline labels VILKTEST.
+if grep -qw vilklen.installtest /proc/cmdline && systemd-detect-virt -q &&
+   [ "$(lsblk -dno SERIAL /dev/vda 2>/dev/null)" = VILKTEST ]; then
+    if echo testpass | /usr/local/libexec/vinstall-backend /dev/vda tester vilktest; then
+        mount /dev/vda3 /mnt && touch /mnt/etc/vilklen-selftest && umount /mnt
+        say "install=ok"
+    else
+        say "install=FAILED"
+    fi
+fi
+say done
+sync
+poweroff -f

@@ -13,6 +13,10 @@ jobs:
         run: |
           git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git clone --depth 1 "$GITHUB_SERVER_URL/OpenVilklen/vdesk" vdesk
+          mkdir -p comps/bin
+          for r in vilklen-login openvilklen-bootloader vinit; do
+            git clone --depth 1 "$GITHUB_SERVER_URL/OpenVilklen/$r" comps/$r
+          done
       - name: Build programs on Debian 13
         run: |
           docker run --rm -v "$PWD/vdesk:/src" -w /src rust:trixie sh -ec '
@@ -22,6 +26,14 @@ jobs:
             (cd apps && cargo build --release)
             cp target/release/vdesk bin/
             for a in vterm vfiles vedit vmon vview vshot vlock vstore vinstall; do cp apps/target/release/$a bin/; done'
+      - name: Build login, init and boot loader
+        run: |
+          docker run --rm -v "$PWD/comps:/c" rust:trixie sh -ec '
+            apt-get update
+            apt-get install -y libpam0g-dev make clang lld
+            (cd /c/vilklen-login && cargo build --release && cp target/release/vilklen-login /c/bin/)
+            (cd /c/vinit && cargo build --release && cp target/release/vinit target/release/vctl /c/bin/)
+            (cd /c/openvilklen-bootloader && make all && cp build/BOOTX64.EFI /c/bin/)'
       - name: Build ISO
         run: docker run --rm --privileged -v "$PWD:/src" debian:trixie sh /src/iso/build.sh
       - uses: actions/upload-artifact@v4
@@ -29,13 +41,23 @@ jobs:
           name: vilklen-os-iso
           path: vilklen-os.iso
           compression-level: 0
-      - name: Boot test
+      - name: Boot tests in QEMU
         run: |
-          sudo apt-get update && sudo apt-get install -y qemu-system-x86 imagemagick
-          (sleep 150; echo "screendump screen.ppm"; sleep 3; echo quit) |
-            sudo qemu-system-x86_64 -enable-kvm -m 3072 -smp 2 -cdrom vilklen-os.iso -display none -monitor stdio
-          sudo convert screen.ppm screen.png
+          sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf xorriso
+          xorriso -osirrox on -indev vilklen-os.iso -extract /live live
+          k=$(ls live/vmlinuz* | head -1); i=$(ls live/initrd* | head -1)
+          base="boot=live components hostname=vilklen console=ttyS0 vilklen.selftest"
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          truncate -s 16G disk.img
+          q() { log=$1; shift; sudo timeout 900 qemu-system-x86_64 -enable-kvm -machine q35 -m 3072 -smp 2 -display none -no-reboot \
+              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd \
+              -serial file:$log "$@" || true; echo "=== $log"; sudo grep -a -E "SELFTEST|ERROR|^==|OpenVilklen|Kernel panic" $log || sudo tail -30 $log; }
+          disk="-drive file=disk.img,if=none,id=d,format=raw -device virtio-blk-pci,drive=d,serial=VILKTEST"
+          q live-systemd.log -cdrom vilklen-os.iso -kernel $k -initrd $i -append "$base vilklen.installtest" $disk
+          q live-vinit.log -cdrom vilklen-os.iso -kernel $k -initrd $i -append "$base init=/usr/sbin/vinit"
+          q installed.log $disk
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: boot-screenshot
-          path: screen.png
+          name: boot-logs
+          path: "*.log"

@@ -16,5 +16,9 @@ cp -r "$src/bin" "$src/session" "$src/apps" "$src/branding" "$src/install.sh" co
 rm -rf config/includes.chroot/opt/vdesk/apps/target
 cp "$repo/iso/vilklen.hook.chroot" config/hooks/normal/9000-vilklen.hook.chroot
 chmod +x config/hooks/normal/9000-vilklen.hook.chroot
+mkdir -p config/includes.chroot/opt/vilklen/login
+cp -r "$repo/iso/files" "$repo/comps/bin" config/includes.chroot/opt/vilklen/
+cp "$repo/comps/vilklen-login/dist/pam.d/vilklen-login" config/includes.chroot/opt/vilklen/login/pam
+cp "$repo/comps/vilklen-login/dist/systemd/vilklen-login@.service" config/includes.chroot/opt/vilklen/login/unit
 lb build
 mv ./*.iso "$repo/vilklen-os.iso"

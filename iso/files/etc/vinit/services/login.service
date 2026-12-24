@@ -1,0 +1,3 @@
+exec = /usr/local/bin/vilklen-login --tty tty1 --title Vilklen
+restart = always
+after = early udev-trigger

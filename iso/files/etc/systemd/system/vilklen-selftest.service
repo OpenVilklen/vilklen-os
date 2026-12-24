@@ -1,0 +1,10 @@
+[Unit]
+Description=Vilklen boot self test (does nothing unless requested)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/vilklen-selftest
+
+[Install]
+WantedBy=graphical.target multi-user.target

@@ -1,0 +1,2 @@
+type = oneshot
+exec = /usr/local/sbin/vilklen-early

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Make OpenVilklen the UEFI boot loader of an installed system. GRUB stays as fallback.
+set -eu
+esp=/boot/efi
+[ -d /sys/firmware/efi ] && [ ! -d "$esp/EFI" ] && exit 0
+[ -d "$esp/EFI/BOOT" ] && mountpoint -q "$esp" || exit 0
+root=$(awk '$2=="/" && $1 ~ /^UUID=/ {print $1}' /etc/fstab)
+kernel=$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)
+[ -n "$root" ] && [ -n "$kernel" ] || exit 0
+initrd=/boot/initrd.img-${kernel#/boot/vmlinuz-}
+[ -f "$initrd" ] || exit 0
+mkdir -p "$esp/vilklen" "$esp/EFI/openvilklen"
+cp "$kernel" "$esp/vilklen/vmlinuz"
+cp "$initrd" "$esp/vilklen/initrd.img"
+loader=/usr/share/vilklen/BOOTX64.EFI
+# Keep GRUB's loader, unless the current one is already OpenVilklen.
+if [ -f "$esp/EFI/BOOT/BOOTX64.EFI" ] && ! grep -qa OpenVilklen "$esp/EFI/BOOT/BOOTX64.EFI"; then
+    cp "$esp/EFI/BOOT/BOOTX64.EFI" "$esp/EFI/BOOT/grubx64.efi"
+fi
+cat > "$esp/EFI/openvilklen/openvilklen.conf" <<CONF
+title: Vilklen OS
+timeout: 3
+default: 1
+
+/Vilklen OS
+    protocol: linux
+    kernel:   boot():/vilklen/vmlinuz
+    initrd:   boot():/vilklen/initrd.img
+    cmdline:  root=$root ro quiet
+
+/Vilklen OS with vinit (experimental)
+    protocol: linux
+    kernel:   boot():/vilklen/vmlinuz
+    initrd:   boot():/vilklen/initrd.img
+    cmdline:  root=$root ro init=/usr/sbin/vinit
+
+/GRUB (fallback)
+    protocol: efi
+    path:     boot():/EFI/BOOT/grubx64.efi
+CONF
+cp "$loader" "$esp/EFI/BOOT/BOOTX64.EFI"

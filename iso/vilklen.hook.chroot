@@ -3,6 +3,17 @@ set -e
 VDESK_NO_APT=1 sh /opt/vdesk/install.sh
 rm -rf /opt/vdesk
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Vilklen OS 1.0"/; s/^NAME=.*/NAME="Vilklen OS"/' /usr/lib/os-release
-mkdir -p /etc/lightdm/lightdm.conf.d /etc/default
-printf '[Seat:*]\nuser-session=vdesk\n' > /etc/lightdm/lightdm.conf.d/50-vilklen.conf
+mkdir -p /etc/default
 printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Vilklen OS"\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > /etc/default/grub
+cp -a /opt/vilklen/files/. /
+C=/opt/vilklen
+install -m755 $C/bin/vilklen-login /usr/local/bin/vilklen-login
+install -m755 $C/bin/vinit /usr/sbin/vinit
+install -m755 $C/bin/vctl /usr/bin/vctl
+install -Dm644 $C/bin/BOOTX64.EFI /usr/share/vilklen/BOOTX64.EFI
+install -m644 $C/login/pam /etc/pam.d/vilklen-login
+install -m644 $C/login/unit /etc/systemd/system/vilklen-login@.service
+sed -i 's/--title OpenVilklen/--title Vilklen/' /etc/systemd/system/vilklen-login@.service
+systemctl enable vilklen-login@tty1.service vilklen-selftest.service
+systemctl mask getty@tty1.service
+rm -rf /opt/vilklen
