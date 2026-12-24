@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+VDESK_NO_APT=1 sh /opt/vdesk/install.sh
+rm -rf /opt/vdesk
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Vilklen OS 1.0"/; s/^NAME=.*/NAME="Vilklen OS"/' /usr/lib/os-release
+mkdir -p /etc/lightdm/lightdm.conf.d /etc/default
+printf '[Seat:*]\nuser-session=vdesk\n' > /etc/lightdm/lightdm.conf.d/50-vilklen.conf
+printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Vilklen OS"\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > /etc/default/grub

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Build the live ISO. Runs as root in a privileged debian:trixie container.
+set -eux
+repo=$(cd "$(dirname "$0")/.." && pwd)
+apt-get update
+apt-get install -y live-build
+work=$(mktemp -d)
+cd "$work"
+lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid \
+    --archive-areas "main contrib non-free-firmware" --debian-installer none \
+    --iso-volume "VILKLEN" --bootappend-live "boot=live components quiet hostname=vilklen"
+cp "$repo/iso/packages.list.chroot" config/package-lists/vilklen.list.chroot
+mkdir -p config/includes.chroot/opt/vdesk config/hooks/normal
+src=$repo/vdesk
+cp -r "$src/bin" "$src/session" "$src/apps" "$src/branding" "$src/install.sh" config/includes.chroot/opt/vdesk/
+rm -rf config/includes.chroot/opt/vdesk/apps/target
+cp "$repo/iso/vilklen.hook.chroot" config/hooks/normal/9000-vilklen.hook.chroot
+chmod +x config/hooks/normal/9000-vilklen.hook.chroot
+lb build
+mv ./*.iso "$repo/vilklen-os.iso"

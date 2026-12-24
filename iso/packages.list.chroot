@@ -1,0 +1,8 @@
+xorg lightdm lightdm-gtk-greeter openbox
+libgtk-3-0t64 libvte-2.91-0 libpam0g wmctrl papirus-icon-theme picom xsettingsd i3lock xss-lock
+x11-xserver-utils x11-utils libnotify-bin pulseaudio-utils pipewire-audio lxpolkit polkitd pkexec
+network-manager dbus-user-session firefox-esr fastfetch sudo fonts-dejavu fonts-noto-core
+live-boot live-config live-config-systemd
+grub-common grub2-common grub-pc-bin grub-efi-amd64-bin efibootmgr
+parted dosfstools e2fsprogs squashfs-tools
+firmware-linux firmware-iwlwifi firmware-realtek firmware-atheros
