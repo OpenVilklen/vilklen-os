@@ -1,0 +1,1 @@
+%sudo ALL=(root) NOPASSWD: /usr/bin/vctl poweroff, /usr/bin/vctl reboot, /usr/bin/vctl status

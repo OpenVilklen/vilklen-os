@@ -1,0 +1,3 @@
+#!/bin/sh
+[ -S /run/vinit.sock ] && exec sudo /usr/bin/vctl status
+exec systemctl status "$@"

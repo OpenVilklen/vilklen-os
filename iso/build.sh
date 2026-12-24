@@ -8,7 +8,7 @@ work=$(mktemp -d)
 cd "$work"
 lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid \
     --archive-areas "main contrib non-free-firmware" --debian-installer none \
-    --iso-volume "VILKLEN" --bootappend-live "boot=live components quiet hostname=vilklen"
+    --iso-volume "VILKLEN" --bootappend-live "boot=live components quiet hostname=vilklen init=/usr/sbin/vinit"
 cp "$repo/iso/packages.list.chroot" config/package-lists/vilklen.list.chroot
 mkdir -p config/includes.chroot/opt/vdesk config/hooks/normal
 src=$repo/vdesk

@@ -26,13 +26,13 @@ default: 1
     protocol: linux
     kernel:   boot():/vilklen/vmlinuz
     initrd:   boot():/vilklen/initrd.img
-    cmdline:  root=$root ro quiet
+    cmdline:  root=$root ro init=/usr/sbin/vinit
 
-/Vilklen OS with vinit (experimental)
+/Vilklen OS with systemd
     protocol: linux
     kernel:   boot():/vilklen/vmlinuz
     initrd:   boot():/vilklen/initrd.img
-    cmdline:  root=$root ro init=/usr/sbin/vinit
+    cmdline:  root=$root ro quiet
 
 /GRUB (fallback)
     protocol: efi

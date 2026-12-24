@@ -1,6 +1,7 @@
 #!/bin/sh
 # What systemd would normally do, for a vinit boot.
 mount -o remount,rw / 2>/dev/null
+[ -d /run/live ] || mount -a 2>/dev/null
 [ -f /etc/hostname ] && hostname "$(cat /etc/hostname)"
 mkdir -p /run/dbus /run/lock /tmp/.X11-unix
 chmod 1777 /tmp /tmp/.X11-unix

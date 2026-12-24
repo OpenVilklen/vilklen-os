@@ -1,0 +1,4 @@
+#!/bin/sh
+# Works under vinit and systemd (/usr/sbin is not in a user's PATH).
+[ -S /run/vinit.sock ] && exec sudo /usr/bin/vctl poweroff
+exec /usr/bin/systemctl poweroff

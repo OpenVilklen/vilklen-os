@@ -5,10 +5,16 @@ ls /usr/lib/live/config/*xinit*
 rm -f /usr/lib/live/config/*-xinit /etc/profile.d/zz-live-config_xinit.sh
 VDESK_NO_APT=1 sh /opt/vdesk/install.sh
 rm -rf /opt/vdesk
+# Under vinit there is no logind (the polkit agent only shows an error) and nothing starts audio.
+sed -i 's|^for agent in |[ -d /run/systemd/system ] \&\& for agent in |; s|^exec openbox |[ -d /run/systemd/system ] \|\| { pipewire \& wireplumber \& pipewire-pulse \& }\nexec openbox |' /usr/local/bin/vdesk-session
+grep -q pipewire-pulse /usr/local/bin/vdesk-session
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Vilklen OS 1.0"/; s/^NAME=.*/NAME="Vilklen OS"/' /usr/lib/os-release
 mkdir -p /etc/default
 printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Vilklen OS"\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\nGRUB_BACKGROUND=""\n' > /etc/default/grub
 cp -a /opt/vilklen/files/. /
+chown -R root:root /etc/sudoers.d /usr/local/bin
+chmod 440 /etc/sudoers.d/vilklen-power
+chmod 755 /usr/local/bin/*
 C=/opt/vilklen
 install -m755 $C/bin/vilklen-login /usr/local/bin/vilklen-login
 install -m755 $C/bin/vinit /usr/sbin/vinit

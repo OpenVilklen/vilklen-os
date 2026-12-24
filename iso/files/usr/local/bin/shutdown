@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ -S /run/vinit.sock ]; then
+    case " $* " in *" -r "*) exec sudo /usr/bin/vctl reboot ;; *) exec sudo /usr/bin/vctl poweroff ;; esac
+fi
+exec sudo /usr/sbin/shutdown "$@"
