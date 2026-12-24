@@ -8,11 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: OpenVilklen/vdesk
-          path: vdesk
+      # actions/checkout cannot fetch SHA-256 repositories, plain clone can.
+      - name: Get sources
+        run: |
+          git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git clone --depth 1 "$GITHUB_SERVER_URL/OpenVilklen/vdesk" vdesk
       - name: Build programs on Debian 13
         run: |
           docker run --rm -v "$PWD/vdesk:/src" -w /src rust:trixie sh -ec '
