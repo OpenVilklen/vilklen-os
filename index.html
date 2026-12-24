@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vilklen OS</title>
+<meta name="claude:search" content="A landing page for Vilklen OS, an experimental Linux distribution based on Debian 13 with its own desktop, apps and boot loader. Visitors read about its parts and find the ISO download.">
+<style>
+:root{--bg:#141b24;--card:#1d2b3a;--text:#eef2f5;--muted:#a9b7c4;--g:#35a854;--g2:#8fe3a5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:960px;margin:auto;padding:0 20px 60px}a{color:var(--g2)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+header{text-align:center;padding:30px 0}h1{font-size:clamp(2.2rem,8vw,3.6rem);margin:8px 0;line-height:1.2}
+.btn{display:inline-block;background:var(--g);color:#08140b;font-weight:700;text-decoration:none;border-radius:10px;padding:12px 28px}
+.muted{color:var(--muted)}img{max-width:100%;border-radius:12px;border:1px solid #2c3e50}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border-radius:12px;padding:16px 20px}.card h3{margin:0;color:var(--g2)}.card p{margin:6px 0 0}
+.warn{border:1px solid #d9a441;border-radius:12px;padding:14px 20px}
+</style>
+</head>
+<body>
+<main>
+<nav><strong>Vilklen OS</strong></nav>
+<header>
+<svg width="96" height="96" viewBox="0 0 256 256" role="img" aria-label="Vilklen"><rect width="256" height="256" rx="56" fill="#1d2b3a"/><path d="M40 58H92L142 208H114Z" fill="#35a854"/><path d="M164 58H216L142 208 128 166Z" fill="#8fe3a5"/></svg>
+<h1>Vilklen OS</h1>
+
+<p>A lightweight Linux distribution on Debian 13, with a desktop and apps made for it.</p>
+<p><a class="btn" href="https://github.com/OpenVilklen/vilklen-os/releases/tag/v0.1">Get the test ISO</a></p>
+<p class="muted">From the 0.1 release page on GitHub, under Assets. About 1.3 GB.</p>
+</header>
+<img src="desktop.jpg" alt="vdesk desktop with the software store and installer open">
+<h2>What is inside</h2>
+<div class="grid">
+<div class="card"><h3>vdesk</h3><p>A Cinnamon-like desktop with customization settings, in Arabic and English.</p></div>
+<div class="card"><h3>Apps</h3><p>Terminal, files, editor, system monitor, images, screenshot, store and installer.</p></div>
+<div class="card"><h3>OpenVilklen</h3><p>Our own boot loader, set up by UEFI installs.</p></div>
+<div class="card"><h3>vilklen-login</h3><p>A small text-mode login screen written in Rust.</p></div>
+<div class="card"><h3>vinit</h3><p>Our own init system, an experimental choice after installing.</p></div>
+</div>
+<h2>Before you try it</h2>
+<div class="warn">
+
+<p>This is an experimental build, tested only in virtual machines. Try it in VirtualBox. The installer erases the whole disk.</p>
+<p>Live user: <code>user</code> / <code>live</code></p>
+</div>
+<p><a href="https://github.com/OpenVilklen">Source on GitHub</a></p>
+</main>
+</body>
+</html>
