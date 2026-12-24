@@ -1,0 +1,7 @@
+#!/bin/sh
+# Rename the generated "Live system (amd64)" entries.
+set -e
+for f in boot/grub/grub.cfg isolinux/live.cfg; do
+    sed -i 's/Live system (amd64 fail-safe mode)/Vilklen OS (safe mode)/g; s/Live system (amd64)/Vilklen OS/g' "$f"
+    grep -q 'Vilklen OS' "$f"
+done

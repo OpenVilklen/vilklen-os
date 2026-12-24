@@ -1,10 +1,13 @@
 #!/bin/sh
 set -e
+# live-config would run its own startx on tty1 before ours, giving a bare openbox.
+ls /usr/lib/live/config/*xinit*
+rm -f /usr/lib/live/config/*-xinit /etc/profile.d/zz-live-config_xinit.sh
 VDESK_NO_APT=1 sh /opt/vdesk/install.sh
 rm -rf /opt/vdesk
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Vilklen OS 1.0"/; s/^NAME=.*/NAME="Vilklen OS"/' /usr/lib/os-release
 mkdir -p /etc/default
-printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Vilklen OS"\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\n' > /etc/default/grub
+printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Vilklen OS"\nGRUB_CMDLINE_LINUX_DEFAULT="quiet"\nGRUB_BACKGROUND=""\n' > /etc/default/grub
 cp -a /opt/vilklen/files/. /
 C=/opt/vilklen
 install -m755 $C/bin/vilklen-login /usr/local/bin/vilklen-login

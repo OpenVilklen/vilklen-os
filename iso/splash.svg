@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+<rect width="640" height="480" fill="#141b24"/>
+<g transform="translate(272,36) scale(0.375)">
+<rect width="256" height="256" rx="56" fill="#1d2b3a"/>
+<path d="M40 58H92L142 208H114Z" fill="#35a854"/>
+<path d="M164 58H216L142 208 128 166Z" fill="#8fe3a5"/>
+</g>
+<text x="320" y="176" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="34" font-weight="bold" fill="#eef2f5">Vilklen OS</text>
+</svg>
