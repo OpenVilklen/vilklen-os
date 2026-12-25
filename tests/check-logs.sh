@@ -11,5 +11,5 @@ want live-systemd.log "SELFTEST failed units: *.?$"
 want live-systemd.log "SELFTEST install=ok"
 want live-vinit.log "init=vinit live=yes"
 want installed.log "init=vinit live=no"
-want installed.log "OpenVilklen"
+want installed.log "Vilklen OS with systemd"   # only OpenVilklen lists this
 exit $bad
