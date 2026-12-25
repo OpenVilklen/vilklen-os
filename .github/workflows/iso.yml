@@ -1,6 +1,10 @@
 name: Build ISO
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Publish as this version (e.g. v0.3) if every test passes; empty = test only'
+        required: false
   push:
     branches: [main]
 jobs:
@@ -56,8 +60,48 @@ jobs:
           q live-systemd.log -cdrom vilklen-os.iso -kernel $k -initrd $i -append "$base vilklen.installtest" $disk
           q live-vinit.log -cdrom vilklen-os.iso -kernel $k -initrd $i -append "$base init=/usr/sbin/vinit"
           q installed.log $disk
+          sh tests/check-logs.sh
+      - name: Test as a user (BIOS and UEFI)
+        run: |
+          python3 tests/user.py bios
+          python3 tests/user.py uefi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: boot-logs
-          path: "*.log"
+          path: |
+            *.log
+            *.ppm
+
+  release:
+    # Runs only when asked for, and only after every test above passed.
+    needs: iso
+    if: github.event_name == 'workflow_dispatch' && inputs.version != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vilklen-os-iso
+      - name: Publish
+        run: |
+          echo "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+(\.[0-9]+)?$'
+          if gh release view "$VERSION" >/dev/null 2>&1; then echo "$VERSION already exists"; exit 1; fi
+          sha256sum vilklen-os.iso > SHA256SUMS
+          cat > notes.md <<'NOTES'
+          **Experimental / نسخة تجريبية**
+
+          Checked automatically in QEMU: BIOS and UEFI boot, typed login, desktop, sound services, power off, reboot, scripted install and first boot of the installed system.
+          Not checked: VirtualBox, real hardware, the installer window, audible sound.
+
+          - vinit is the default; "systemd, safe mode" is the fallback.
+          - Live login: `user` / `live`
+          - ⚠️ The installer erases the whole disk. المثبّت بيمسح القرص كله.
+          NOTES
+          gh release create "$VERSION" vilklen-os.iso SHA256SUMS --prerelease --target "$GITHUB_SHA" \
+            --title "Vilklen OS ${VERSION#v} (test)" --notes-file notes.md
